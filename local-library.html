@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; media-src blob:; connect-src 'none'; img-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Собственная локальная медиатека</title><link rel="stylesheet" href="local-library.css">
+<main><h1>Локальная медиатека</h1><p>Выберите свои файлы на компьютере. Они остаются в браузере. После перезагрузки выберите их повторно: сохранится выбор по имени, размеру и дате изменения.</p>
+<label class="picker">Добавить файлы <input id="files" type="file" multiple accept="audio/*,video/*,.mp3,.m4a,.ogg,.wav,.flac,.mp4,.webm"></label>
+<label>Фильтр по имени <input id="filter" type="search"></label>
+<p><button id="select-visible">Выбрать показанные</button> <button id="clear-selection">Снять выбор</button> <button id="enqueue">Создать очередь из выбранного</button></p>
+<p id="status" role="status" aria-live="polite">Файлы ещё не выбраны.</p>
+<ul id="library" aria-label="Файлы"></ul>
+<section><h2>Очередь</h2><p>Она не меняется при фильтрации или смене выбора. Воспроизведение начинается кнопкой строки.</p><ol id="queue"></ol></section>
+<section><h2 id="now">Проигрыватель</h2><video id="player" controls preload="none"></video><button id="stop">Закрыть файл</button></section></main>
+<script src="local-library.js"></script></html>

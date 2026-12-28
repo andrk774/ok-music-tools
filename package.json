@@ -7,7 +7,8 @@
     "build": "node build.cjs",
     "screenshot": "node screenshot.cjs",
     "gif": "node install-gif.cjs",
-    "gif:orangemonkey": "node install-gif.cjs --orangemonkey"
+    "gif:orangemonkey": "node install-gif.cjs --orangemonkey",
+    "test:local-library": "node test-local-library.cjs"
   },
   "keywords": [],
   "author": "",

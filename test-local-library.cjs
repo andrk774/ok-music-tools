@@ -34,6 +34,41 @@ function silence(){const n=16000,b=Buffer.alloc(44+n);b.write('RIFF');b.writeUIn
    }, contents);
    await page.waitForFunction(() => document.querySelector('#status').textContent.startsWith('В медиатеке'));
  };
+ // A second import can promote the playing file's ID before metadata arrives.
+ for (const event of ['ended','error']) {
+   await page.evaluate(() => {
+     const id = JSON.stringify(['same.wav',3,42]);
+     localStorage.setItem('local-library.v1',JSON.stringify({selected:[id],positions:[[id,17]]}));
+   });
+   await page.reload();
+   await choose(['one']);
+   await page.click('#enqueue');
+   await page.evaluate(() => {
+     const player = document.getElementById('player');
+     // Prevent the browser's decoder from racing our delayed media events.
+     Object.defineProperty(player,'src',{value:'',writable:true});
+     Object.defineProperty(player,'duration',{value:99});
+     Object.defineProperty(player,'currentTime',{value:0,writable:true});
+     player.play = () => Promise.resolve();
+   });
+   await page.click('#queue button');
+   await choose(['two']);
+   assert.equal(await page.locator('#library input').count(),2);
+   assert.equal(await page.evaluate(() => {
+     const player = document.getElementById('player');
+     player.dispatchEvent(new Event('loadedmetadata'));
+     return player.currentTime;
+   }),17);
+   await page.locator('#player').dispatchEvent(event);
+   if (event === 'ended') {
+     assert.deepEqual(await page.evaluate(() => JSON.parse(localStorage.getItem('local-library.v1')).positions),[]);
+   } else {
+     assert.equal(await page.locator('#queue .error').count(),1);
+     assert.equal(await page.locator('#library li:first-child .error').count(),1);
+   }
+   await page.click('#stop');
+ }
+ await page.evaluate(() => localStorage.removeItem('local-library.v1'));
  await page.reload();
  await page.click('#clear-selection');
  await choose(['one']);

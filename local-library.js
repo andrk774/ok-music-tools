@@ -80,10 +80,11 @@
     const file=library.get(id);if(!file)return;close();const token=generation;
     try{active={id,url:URL.createObjectURL(file)};}catch{errors.set(id,'Не удалось открыть локальный файл. Выберите его снова.');render();renderQueue();return;}
     $('now').textContent=displayName(id,file);errors.delete(id);
-    function fail(){if(token!==generation)return;errors.set(id,'Файл повреждён или формат не поддерживается этим браузером. Другие файлы остаются в очереди.');render();renderQueue();tell('Не удалось открыть '+file.name);}
+    // An import can promote the active ID while the decoder is still loading.
+    function fail(){if(token!==generation)return;errors.set(active.id,'Файл повреждён или формат не поддерживается этим браузером. Другие файлы остаются в очереди.');render();renderQueue();tell('Не удалось открыть '+file.name);}
     player.onerror=fail;
-    player.onloadedmetadata=()=>{if(token!==generation)return;const t=positions.get(id);if(Number.isFinite(t)&&Number.isFinite(player.duration)&&t<player.duration-1)player.currentTime=t;};
-    player.onended=()=>{if(token!==generation)return;positions.delete(id);persist();tell('Воспроизведение завершено. Следующий файл можно открыть в очереди.');};
+    player.onloadedmetadata=()=>{if(token!==generation)return;const t=positions.get(active.id);if(Number.isFinite(t)&&Number.isFinite(player.duration)&&t<player.duration-1)player.currentTime=t;};
+    player.onended=()=>{if(token!==generation)return;positions.delete(active.id);persist();tell('Воспроизведение завершено. Следующий файл можно открыть в очереди.');};
     player.src=active.url;render();renderQueue();tell('Открываем '+file.name);
     const promise=player.play();if(promise?.catch)promise.catch(error=>{if(token!==generation)return;if(error.name==='NotAllowedError')tell('Нажмите ▶ в проигрывателе.');else fail();});
   }
